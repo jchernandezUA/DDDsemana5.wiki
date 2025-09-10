@@ -1,0 +1,293 @@
+***
+
+# Resumen de Eventos y Publicadores/Suscriptores
+
+| Evento                   | Publicador                | Suscriptores                      | Tópico Pulsar  |
+|--------------------------|---------------------------|---------------------------------|----------------|
+| EventoRegistrado          | Registro de Eventos       | Seguimiento de Referidos, Notificaciones | eventos        |
+| ReferidoGenerado          | Seguimiento de Referidos  | Procesamiento de Pagos, Notificaciones    | referidos      |
+| VentaReferidaConfirmada   | Seguimiento de Referidos  | Procesamiento de Pagos, Notificaciones    | referidos      |
+| PagoSolicitado           | Procesamiento de Pagos    | Sistemas externos, Notificaciones           | pagos          |
+| PagoCompletado           | Procesamiento de Pagos    | Notificaciones                     | pagos          |
+| PagoRechazado           | Procesamiento de Pagos    | Notificaciones                     | pagos          |
+
+***
+
+# Microservicio 1: Registro de Eventos
+
+### Responsabilidades
+
+- Registrar eventos clave del negocio (registro de usuario, compra, u otros eventos relevantes).
+- Publicar el evento con toda la información (evento gordo) para que otros microservicios reaccionen.
+- Consultar los eventos registrados por usuario.
+
+### Comando
+
+- **Nombre:** RegistrarEventoCommand  
+- **Endpoint:** POST `/eventos`  
+- **Request:**
+```json
+{
+  "tipoEvento": "registroUsuario | compra | otro",
+  "payload": {
+    "idUsuario": "uuid",
+    "detalles": {}  // JSON flexible según tipo de evento
+  },
+  "fechaEvento": "2025-09-09T20:00:00Z"
+}
+```
+- **Response:** HTTP 202 Accepted
+
+### Consulta
+
+- **Nombre:** ObtenerEventosUsuarioQuery  
+- **Endpoint:** GET `/eventos/{idUsuario}`  
+- **Response (200):**
+```json
+{
+  "idUsuario": "uuid",
+  "eventos": [
+    {
+      "idEvento": "uuid",
+      "tipoEvento": "registroUsuario",
+      "payload": { ... },
+      "fechaEvento": "2025-09-09T20:00:00Z"
+    },
+    ...
+  ]
+}
+```
+
+### Evento publicado
+
+- **Nombre:** EventoRegistrado  
+- **Estructura:**
+```json
+{
+  "idEvento": "uuid",
+  "tipoEvento": "registroUsuario | compra | otro",
+  "payload": {
+    "idUsuario": "uuid",
+    "detalles": {}
+  },
+  "fechaEvento": "2025-09-09T20:00:00Z"
+}
+```
+- **Tópico Pulsar:** `eventos`
+
+***
+
+# Microservicio 2: Seguimiento de Referidos
+
+### Responsabilidades
+
+- Escuchar eventos `EventoRegistrado` de tipo registroUsuario o compra.
+- Crear enlaces únicos para referidos.
+- Rastrear acciones y confirmar ventas referidas.
+- Publicar eventos de referido generado y venta confirmada.
+- Consultar referidos de un embajador.
+
+### Comando
+
+- **Nombre:** GenerarReferidoCommand  
+- **Endpoint:** POST `/referidos`  
+- **Request:**
+```json
+{
+  "idUsuario": "uuid",
+  "tipoAccion": "registro | compra",
+  "detalleAccion": "string opcional"
+}
+```
+- **Response:** HTTP 202 Accepted
+
+### Consulta
+
+- **Nombre:** ObtenerReferidosPorUsuarioQuery  
+- **Endpoint:** GET `/referidos/{idUsuario}`  
+- **Response (200):**
+```json
+{
+  "idUsuario": "uuid",
+  "referidos": [
+    {
+      "idReferido": "uuid",
+      "tipoAccion": "registro | compra",
+      "fecha": "2025-09-09T20:00:00Z",
+      "detalleAccion": "string"
+    },
+    ...
+  ]
+}
+```
+
+### Eventos publicados
+
+- **ReferidoGenerado**
+```json
+{
+  "idReferido": "uuid",
+  "idUsuario": "uuid",
+  "tipoAccion": "registro | compra",
+  "fechaAccion": "2025-09-09T20:00:00Z",
+  "detalleAccion": "string opcional"
+}
+```
+
+- **VentaReferidaConfirmada**
+```json
+{
+  "idVenta": "uuid",
+  "idReferido": "uuid",
+  "idUsuario": "uuid",
+  "valorVenta": 123.45,
+  "producto": "string",
+  "fechaVenta": "2025-09-09T20:00:00Z"
+}
+```
+- **Tópico Pulsar:** `referidos`
+
+### Suscripciones
+
+- Escucha `EventoRegistrado` (tópico `eventos`).
+
+***
+
+# Microservicio 3: Procesamiento de Pagos
+
+### Responsabilidades
+
+- Procesar pagos solicitados basados en ventas referidas.
+- Consultar estados de pago.
+- Publicar eventos de pago solicitado, completado o rechazado.
+
+### Comando
+
+- **Nombre:** SolicitarPagoCommand  
+- **Endpoint:** POST `/pagos`  
+- **Request:**
+```json
+{
+  "idReferencia": "uuid", // Ejemplo: idVenta
+  "idUsuario": "uuid",
+  "monto": 123.45,
+  "divisa": "USD",
+  "metodoPago": "string"
+}
+```
+- **Response:** HTTP 202 Accepted
+
+### Consulta
+
+- **Nombre:** ObtenerEstadoPagoQuery  
+- **Endpoint:** GET `/pagos/{idPago}`  
+- **Response (200):**
+```json
+{
+  "idPago": "uuid",
+  "idUsuario": "uuid",
+  "monto": 123.45,
+  "divisa": "USD",
+  "estado": "solicitado | completado | rechazado",
+  "fechaSolicitud": "2025-09-09T20:00:00Z",
+  "fechaProcesamiento": "2025-09-10T12:00:00Z"
+}
+```
+
+### Eventos publicados
+
+- **PagoSolicitado**
+```json
+{
+  "idPago": "uuid",
+  "idReferencia": "uuid",
+  "idUsuario": "uuid",
+  "monto": 123.45,
+  "divisa": "USD",
+  "metodoPago": "string",
+  "fechaSolicitud": "2025-09-09T20:00:00Z"
+}
+```
+
+- **PagoCompletado**
+```json
+{
+  "idPago": "uuid",
+  "estado": "completado",
+  "fechaProcesamiento": "2025-09-10T12:00:00Z"
+}
+```
+
+- **PagoRechazado**
+```json
+{
+  "idPago": "uuid",
+  "estado": "rechazado",
+  "fechaProcesamiento": "2025-09-10T12:00:00Z",
+  "razon": "string"
+}
+```
+- **Tópico Pulsar:** `pagos`
+
+### Suscripciones
+
+- Escucha `VentaReferidaConfirmada` (tópico `referidos`).
+
+***
+
+# Microservicio 4: Notificaciones
+
+### Responsabilidades
+
+- Escuchar eventos clave y enviar correos u otras notificaciones.
+- Registrar historial y estado de envíos.
+- Consultar notificaciones de un usuario.
+
+### Comando
+
+- **Nombre:** EnviarNotificacionCommand  
+- **Endpoint:** POST `/notificaciones`  
+- **Request:**
+```json
+{
+  "idUsuario": "uuid",
+  "tipo": "bienvenida | venta_confirmada | pago_actualizado",
+  "mensaje": "string",
+  "canal": "email | sms | push"
+}
+```
+- **Response:** HTTP 202 Accepted
+
+### Consulta
+
+- **Nombre:** ObtenerNotificacionesUsuarioQuery  
+- **Endpoint:** GET `/notificaciones/{idUsuario}`  
+- **Response:**
+```json
+{
+  "idUsuario": "uuid",
+  "notificaciones": [
+    {
+      "idNotificacion": "uuid",
+      "tipo": "string",
+      "mensaje": "string",
+      "fechaEnvio": "2025-09-09T20:00:00Z",
+      "estado": "enviado | error"
+    }
+  ]
+}
+```
+
+### Suscripciones
+
+- Escucha eventos:
+  - `EventoRegistrado` (registroUsuario, compra)
+  - `VentaReferidaConfirmada`
+  - `PagoCompletado`
+  - `PagoRechazado`
+
+### Eventos publicados
+
+- No publica eventos adicionales (opcionalmente podría emitir `NotificacionEnviada`).
+
+***
