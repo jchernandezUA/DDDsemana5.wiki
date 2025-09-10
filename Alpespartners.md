@@ -235,13 +235,15 @@
 
 ***
 
-# Microservicio 4: Notificaciones
+# Microservicio 4: Notificaciones (actualizado)
 
 ### Responsabilidades
 
-- Escuchar eventos clave y enviar correos u otras notificaciones.
-- Registrar historial y estado de envíos.
-- Consultar notificaciones de un usuario.
+- Escuchar eventos clave para enviar comunicaciones (correo, SMS, push).
+- Registrar y consultar el historial y estado de las notificaciones enviadas.
+- Publicar evento de seguimiento cuando una notificación es enviada correctamente.
+
+***
 
 ### Comando
 
@@ -258,11 +260,13 @@
 ```
 - **Response:** HTTP 202 Accepted
 
+***
+
 ### Consulta
 
 - **Nombre:** ObtenerNotificacionesUsuarioQuery  
 - **Endpoint:** GET `/notificaciones/{idUsuario}`  
-- **Response:**
+- **Response (200):**
 ```json
 {
   "idUsuario": "uuid",
@@ -278,16 +282,32 @@
 }
 ```
 
+***
+
+### Evento publicado
+
+- **Nombre:** `NotificacionEnviada`  
+- **Estructura del Evento:**
+```json
+{
+  "idNotificacion": "uuid",
+  "idUsuario": "uuid",
+  "tipo": "bienvenida | venta_confirmada | pago_actualizado",
+  "mensaje": "string",
+  "canal": "email | sms | push",
+  "fechaEnvio": "2025-09-09T20:01:00Z",
+  "estado": "enviado | error",
+  "detalleError": "string opcional en caso de fallo"
+}
+```
+- **Tópico Pulsar:** `notificaciones`
+
+***
+
 ### Suscripciones
 
-- Escucha eventos:
+- Escucha los siguientes eventos:
   - `EventoRegistrado` (registroUsuario, compra)
   - `VentaReferidaConfirmada`
   - `PagoCompletado`
   - `PagoRechazado`
-
-### Eventos publicados
-
-- No publica eventos adicionales (opcionalmente podría emitir `NotificacionEnviada`).
-
-***
