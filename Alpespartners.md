@@ -4,12 +4,12 @@
 
 | Evento                   | Publicador                | Suscriptores                      | Tópico Pulsar  |
 |--------------------------|---------------------------|---------------------------------|----------------|
-| EventoRegistrado          | Registro de Eventos       | Seguimiento de Referidos, Notificaciones | eventos        |
-| ReferidoGenerado          | Seguimiento de Referidos  | Procesamiento de Pagos, Notificaciones    | referidos      |
-| VentaReferidaConfirmada   | Seguimiento de Referidos  | Procesamiento de Pagos, Notificaciones    | referidos      |
-| PagoSolicitado           | Procesamiento de Pagos    | Sistemas externos, Notificaciones           | pagos          |
-| PagoCompletado           | Procesamiento de Pagos    | Notificaciones                     | pagos          |
-| PagoRechazado           | Procesamiento de Pagos    | Notificaciones                     | pagos          |
+| EventoRegistrado          | Registro de Eventos       | Seguimiento de Referidos, Notificaciones | comandos-eventos        |
+| ReferidoGenerado          | Seguimiento de Referidos  | Procesamiento de Pagos, Notificaciones    | comandos-referidos      |
+| VentaReferidaConfirmada   | Seguimiento de Referidos  | Procesamiento de Pagos, Notificaciones    | comandos-referidos      |
+| PagoSolicitado           | Procesamiento de Pagos    | Sistemas externos, Notificaciones           | comandos-pagos          |
+| PagoCompletado           | Procesamiento de Pagos    | Notificaciones                     | comandos-pagos          |
+| PagoRechazado           | Procesamiento de Pagos    | Notificaciones                     | comandos-pagos          |
 
 ***
 
@@ -73,7 +73,7 @@
   "fechaEvento": "2025-09-09T20:00:00Z"
 }
 ```
-- **Tópico Pulsar:** `eventos`
+- **Tópico Pulsar:** `comandos-eventos`
 
 ***
 
@@ -145,11 +145,11 @@
   "fechaVenta": "2025-09-09T20:00:00Z"
 }
 ```
-- **Tópico Pulsar:** `referidos`
+- **Tópico Pulsar:** `comandos-referidos`
 
 ### Suscripciones
 
-- Escucha `EventoRegistrado` (tópico `eventos`).
+- Escucha `EventoRegistrado` (tópico `comandos-eventos`).
 
 ***
 
@@ -231,7 +231,7 @@
 
 ### Suscripciones
 
-- Escucha `VentaReferidaConfirmada` (tópico `referidos`).
+- Escucha `VentaReferidaConfirmada` (tópico `comandos-referidos`).
 
 ***
 
@@ -300,7 +300,7 @@
   "detalleError": "string opcional en caso de fallo"
 }
 ```
-- **Tópico Pulsar:** `notificaciones`
+- **Tópico Pulsar:** `comandos-notificaciones`
 
 ***
 
