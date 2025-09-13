@@ -64,13 +64,10 @@
 - **Estructura:**
 ```json
 {
-  "idEvento": "uuid",
-  "tipoEvento": "registroUsuario | compra | otro",
-  "payload": {
-    "idUsuario": "uuid",
-    "detalles": {}
-  },
-  "fechaEvento": "2025-09-09T20:00:00Z"
+    "tipoEvento": "venta_creada",
+    "idUsuario": "123e4567-e89b-12d3-a456-426614174004",
+    "monto": 150.50,
+    "fechaEvento": "2025-09-09T20:00:00Z"
 }
 ```
 - **Tópico Pulsar:** `comandos-eventos`
