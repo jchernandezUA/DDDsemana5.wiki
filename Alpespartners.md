@@ -32,7 +32,6 @@
     "idReferido": "123e4567-e89b-12d3-a456-426614174004",
     "idSocio": "123e4567-e89b-12d3-a456-426614174004",
     "monto": 150.50,
-    "estado": "pendiente",
     "fechaEvento": "2025-09-09T20:00:00Z"
 }
 ```
