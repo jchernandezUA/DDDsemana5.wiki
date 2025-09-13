@@ -1,16 +1,5 @@
 ***
 
-# Resumen de Eventos y Publicadores/Suscriptores
-
-| Evento                   | Publicador                | Suscriptores                      | Tópico Pulsar  |
-|--------------------------|---------------------------|---------------------------------|----------------|
-| EventoRegistrado          | Registro de Eventos       | Seguimiento de Referidos, Notificaciones | comandos-eventos        |
-| ReferidoGenerado          | Seguimiento de Referidos  | Procesamiento de Pagos, Notificaciones    | comandos-referidos      |
-| VentaReferidaConfirmada   | Seguimiento de Referidos  | Procesamiento de Pagos, Notificaciones    | comandos-referidos      |
-| PagoSolicitado           | Procesamiento de Pagos    | Sistemas externos, Notificaciones           | comandos-pagos          |
-| PagoCompletado           | Procesamiento de Pagos    | Notificaciones                     | comandos-pagos          |
-| PagoRechazado           | Procesamiento de Pagos    | Notificaciones                     | comandos-pagos          |
-
 ***
 
 # Microservicio 1: Registro de Eventos
