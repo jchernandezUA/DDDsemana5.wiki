@@ -40,18 +40,20 @@
 
 ### Consulta
 
-- **Nombre:** ObtenerEventosUsuarioQuery  
-- **Endpoint:** GET `/eventos/{idUsuario}`  
+- **Nombre:** ObtenerEventosSocioQuery  
+- **Endpoint:** GET `/eventos/{idSocio}`  
 - **Response (200):**
 ```json
 {
-  "idUsuario": "uuid",
+  "idSocio": "uuid",
   "eventos": [
     {
       "idEvento": "uuid",
-      "tipoEvento": "registroUsuario",
-      "payload": { ... },
-      "fechaEvento": "2025-09-09T20:00:00Z"
+      "idReferido": "123e4567-e89b-12d3-a456-426614174004",
+      "monto": 150.50,
+      "fechaEvento": "2025-09-09T20:00:00Z",
+      "estado": "pagado"
+      "ganancia": 10.0
     },
     ...
   ]
@@ -65,12 +67,14 @@
 ```json
 {
     "tipoEvento": "venta_creada",
-    "idUsuario": "123e4567-e89b-12d3-a456-426614174004",
+    "idReferido": "123e4567-e89b-12d3-a456-426614174004",
+    "idSocio": "123e4567-e89b-12d3-a456-426614174004",
     "monto": 150.50,
+    "estado": "pendiente",
     "fechaEvento": "2025-09-09T20:00:00Z"
 }
 ```
-- **Tópico Pulsar:** `comandos-eventos`
+- **Tópico Pulsar:** `eventos-tracking`
 
 ***
 
