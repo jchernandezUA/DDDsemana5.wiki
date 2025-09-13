@@ -64,7 +64,8 @@
 - **Nombre:** EventoRegistrado  
 - **Estructura:**
 ```json
-{
+{   
+    "idEvento": "uuid",
     "tipoEvento": "venta_creada",
     "idReferido": "123e4567-e89b-12d3-a456-426614174004",
     "idSocio": "123e4567-e89b-12d3-a456-426614174004",
@@ -90,13 +91,16 @@
 ### Comando
 
 - **Nombre:** GenerarReferidoCommand  
-- **Endpoint:** POST `/referidos`  
+- **Endpoint:** POST `{idSocio}/referidos`  
 - **Request:**
 ```json
-{
-  "idUsuario": "uuid",
-  "tipoAccion": "registro | compra",
-  "detalleAccion": "string opcional"
+{   
+    "idEvento": "uuid",
+    "tipoEvento": "venta_creada",
+    "idReferido": "123e4567-e89b-12d3-a456-426614174004",
+    "monto": 150.50,
+    "estado": "pendiente",
+    "fechaEvento": "2025-09-09T20:00:00Z"
 }
 ```
 - **Response:** HTTP 202 Accepted
@@ -104,17 +108,19 @@
 ### Consulta
 
 - **Nombre:** ObtenerReferidosPorUsuarioQuery  
-- **Endpoint:** GET `/referidos/{idUsuario}`  
+- **Endpoint:** GET `/referidos/{idSocio}`  
 - **Response (200):**
 ```json
 {
-  "idUsuario": "uuid",
+  "idSocio": "uuid",
   "referidos": [
-    {
+    {  
+      "idEvento": "uuid",
       "idReferido": "uuid",
-      "tipoAccion": "registro | compra",
-      "fecha": "2025-09-09T20:00:00Z",
-      "detalleAccion": "string"
+      "tipoEvento": "venta_creada",
+      "monto": 150.50,
+      "estado": "pendiente",
+      "fechaEvento": "2025-09-09T20:00:00Z",
     },
     ...
   ]
@@ -123,33 +129,30 @@
 
 ### Eventos publicados
 
-- **ReferidoGenerado**
-```json
-{
-  "idReferido": "uuid",
-  "idUsuario": "uuid",
-  "tipoAccion": "registro | compra",
-  "fechaAccion": "2025-09-09T20:00:00Z",
-  "detalleAccion": "string opcional"
-}
-```
 
 - **VentaReferidaConfirmada**
 ```json
 {
-  "idVenta": "uuid",
-  "idReferido": "uuid",
-  "idUsuario": "uuid",
-  "valorVenta": 123.45,
-  "producto": "string",
-  "fechaVenta": "2025-09-09T20:00:00Z"
+  "idEvento": "uuid",
+  "idSocio": "uuid",
+  "monto": 123.45,
+  "fechaEvento": "2025-09-09T20:00:00Z"
 }
 ```
-- **Tópico Pulsar:** `comandos-referidos`
+
+- **VentaReferidaRechazada*
+```json
+{
+  "idEvento": "uuid",
+}
+```
+
+- **Tópico Pulsar Confirmación:** `eventos-referido-confirmado`
+- **Tópico Pulsar:** `eventos-referido-rechazado`
 
 ### Suscripciones
 
-- Escucha `EventoRegistrado` (tópico `comandos-eventos`).
+- Escucha `EventoRegistrado` (tópico `eventos-tracking`).
 
 ***
 
@@ -168,11 +171,10 @@
 - **Request:**
 ```json
 {
-  "idReferencia": "uuid", // Ejemplo: idVenta
-  "idUsuario": "uuid",
+  "idEvento": "uuid",
+  "idSocio": "uuid",
   "monto": 123.45,
-  "divisa": "USD",
-  "metodoPago": "string"
+  "fechaEvento": "2025-09-09T20:00:00Z"
 }
 ```
 - **Response:** HTTP 202 Accepted
@@ -185,53 +187,32 @@
 ```json
 {
   "idPago": "uuid",
-  "idUsuario": "uuid",
-  "monto": 123.45,
-  "divisa": "USD",
+  "idSocio": "uuid",
+  "pago": 123.45,
   "estado": "solicitado | completado | rechazado",
-  "fechaSolicitud": "2025-09-09T20:00:00Z",
-  "fechaProcesamiento": "2025-09-10T12:00:00Z"
+  "fechaPago": "2025-09-09T20:00:00Z",
 }
 ```
 
 ### Eventos publicados
 
-- **PagoSolicitado**
-```json
-{
-  "idPago": "uuid",
-  "idReferencia": "uuid",
-  "idUsuario": "uuid",
-  "monto": 123.45,
-  "divisa": "USD",
-  "metodoPago": "string",
-  "fechaSolicitud": "2025-09-09T20:00:00Z"
-}
-```
-
 - **PagoCompletado**
 ```json
 {
   "idPago": "uuid",
-  "estado": "completado",
-  "fechaProcesamiento": "2025-09-10T12:00:00Z"
+  "idEvento": "uuid",
+  "idSocio": "uuid",
+  "monto": 123.45,
+  "estado": "solicitado | completado | rechazado",
+  "fechaPago": "2025-09-09T20:00:00Z"
 }
 ```
 
-- **PagoRechazado**
-```json
-{
-  "idPago": "uuid",
-  "estado": "rechazado",
-  "fechaProcesamiento": "2025-09-10T12:00:00Z",
-  "razon": "string"
-}
-```
-- **Tópico Pulsar:** `pagos`
+- **Tópico Pulsar:** `eventos-pago`
 
 ### Suscripciones
 
-- Escucha `VentaReferidaConfirmada` (tópico `comandos-referidos`).
+- Escucha `VentaReferidaConfirmada` (tópico `eventos-referido-confirmado`).
 
 ***
 
@@ -252,10 +233,10 @@
 - **Request:**
 ```json
 {
-  "idUsuario": "uuid",
-  "tipo": "bienvenida | venta_confirmada | pago_actualizado",
-  "mensaje": "string",
-  "canal": "email | sms | push"
+  "idSocio": "uuid",
+  "notificaciones":[
+{},{}]
+
 }
 ```
 - **Response:** HTTP 202 Accepted
@@ -291,13 +272,8 @@
 ```json
 {
   "idNotificacion": "uuid",
-  "idUsuario": "uuid",
-  "tipo": "bienvenida | venta_confirmada | pago_actualizado",
-  "mensaje": "string",
-  "canal": "email | sms | push",
-  "fechaEnvio": "2025-09-09T20:01:00Z",
-  "estado": "enviado | error",
-  "detalleError": "string opcional en caso de fallo"
+  "mensaje": "str",
+  "canal":"str"
 }
 ```
 - **Tópico Pulsar:** `comandos-notificaciones`
@@ -307,7 +283,6 @@
 ### Suscripciones
 
 - Escucha los siguientes eventos:
-  - `EventoRegistrado` (registroUsuario, compra)
-  - `VentaReferidaConfirmada`
-  - `PagoCompletado`
-  - `PagoRechazado`
+  - `eventos-referidos-rechazado`
+  - `eventos-pagos`
+
