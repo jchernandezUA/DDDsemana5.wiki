@@ -5,24 +5,30 @@
 # Microservicio 1: Registro de Eventos
 
 ### Responsabilidades
-
+- Escuchar comando-tracking
 - Registrar eventos clave del negocio (registro de usuario, compra, u otros eventos relevantes).
 - Publicar el evento con toda la información (evento gordo) para que otros microservicios reaccionen.
 - Consultar los eventos registrados por usuario.
 
 ### Comando
 
-- **Nombre:** RegistrarEventoCommand  
+- **Nombre:** EventoCommand
 - **Endpoint:** POST `/eventos`  
 - **Request:**
 ```json
 {
+ "comando":"Iniciar | Cancelar",
+ "data":
+ {
     "tipoEvento": "venta_creada",
+    "id_evento":"222e4567-e89b-12d3-a456-98546546544", // Opcional
     "idReferido": "123e4567-e89b-12d3-a456-426614174004",
     "idSocio": "123e4567-e89b-12d3-a456-426614174004",
     "monto": 150.50,
     "fechaEvento": "2025-09-09T20:00:00Z"
+ }
 }
+
 ```
 - **Response:** HTTP 202 Accepted
 
@@ -40,7 +46,7 @@
       "idReferido": "123e4567-e89b-12d3-a456-426614174004",
       "monto": 150.50,
       "fechaEvento": "2025-09-09T20:00:00Z",
-      "estado": "pagado"
+      "estado_evento": "pagado"
       "ganancia": 10.0
     },
     ...
@@ -50,7 +56,7 @@
 
 ### Evento publicado
 
-- **Nombre:** EventoRegistrado  
+- **Nombre:** EventoProcesado  
 - **Estructura:**
 ```json
 {   
@@ -59,11 +65,11 @@
     "idReferido": "123e4567-e89b-12d3-a456-426614174004",
     "idSocio": "123e4567-e89b-12d3-a456-426614174004",
     "monto": 150.50,
-    "estado": "pendiente",
+    "estado_evento": "pendiente | rechazado | pago_completado",
     "fechaEvento": "2025-09-09T20:00:00Z"
 }
 ```
-- **Tópico Pulsar:** `eventos-tracking`
+- **Tópico Pulsar:** `eventos-tracking` 
 
 ***
 
@@ -71,26 +77,31 @@
 
 ### Responsabilidades
 
-- Escuchar eventos `EventoRegistrado` de tipo registroUsuario o compra.
+- Escucha comando-referido.
 - Crear enlaces únicos para referidos.
 - Rastrear acciones y confirmar ventas referidas.
-- Publicar eventos de referido generado y venta confirmada.
+- Publicar eventos de referido generado, referido confirmada o referido rechazada.
 - Consultar referidos de un embajador.
 
 ### Comando
 
-- **Nombre:** GenerarReferidoCommand  
+- **Nombre:** ReferidoCommand  
 - **Endpoint:** POST `{idSocio}/referidos`  
 - **Request:**
 ```json
-{   
+{
+ "comando":"Iniciar | Cancelar",
+ "data":
+ {   
     "idEvento": "uuid",
     "tipoEvento": "venta_creada",
     "idReferido": "123e4567-e89b-12d3-a456-426614174004",
     "monto": 150.50,
-    "estado": "pendiente",
+    "estado_evento": "pendiente",
     "fechaEvento": "2025-09-09T20:00:00Z"
+ }
 }
+
 ```
 - **Response:** HTTP 202 Accepted
 
@@ -108,7 +119,7 @@
       "idReferido": "uuid",
       "tipoEvento": "venta_creada",
       "monto": 150.50,
-      "estado": "pendiente",
+      "estado_evento": "pendiente",
       "fechaEvento": "2025-09-09T20:00:00Z",
     },
     ...
@@ -119,29 +130,23 @@
 ### Eventos publicados
 
 
-- **VentaReferidaConfirmada**
+- **ReferidoProcesado**
 ```json
 {
   "idEvento": "uuid",
   "idSocio": "uuid",
   "monto": 123.45,
+  "estado_referido": "confirmado | rechazado",
   "fechaEvento": "2025-09-09T20:00:00Z"
 }
 ```
 
-- **VentaReferidaRechazada*
-```json
-{
-  "idEvento": "uuid",
-}
-```
 
-- **Tópico Pulsar Confirmación:** `eventos-referido-confirmado`
-- **Tópico Pulsar:** `eventos-referido-rechazado`
+- **Tópico Pulsar Confirmación:** `eventos-referido`
 
 ### Suscripciones
 
-- Escucha `EventoRegistrado` (tópico `eventos-tracking`).
+- Escucha `ReferidoCommand` (tópico `comando-referido`).
 
 ***
 
@@ -155,15 +160,19 @@
 
 ### Comando
 
-- **Nombre:** SolicitarPagoCommand  
+- **Nombre:** PagoCommand  
 - **Endpoint:** POST `/pagos`  
 - **Request:**
 ```json
 {
+ "comando":"Iniciar | Cancelar",
+ "data":
+ {
   "idEvento": "uuid",
   "idSocio": "uuid",
   "monto": 123.45,
   "fechaEvento": "2025-09-09T20:00:00Z"
+ }
 }
 ```
 - **Response:** HTTP 202 Accepted
@@ -178,21 +187,21 @@
   "idPago": "uuid",
   "idSocio": "uuid",
   "pago": 123.45,
-  "estado": "solicitado | completado | rechazado",
+  "estado_pago": "solicitado | completado | rechazado",
   "fechaPago": "2025-09-09T20:00:00Z",
 }
 ```
 
 ### Eventos publicados
 
-- **PagoCompletado**
+- **PagoProcesado**
 ```json
 {
   "idPago": "uuid",
   "idEvento": "uuid",
   "idSocio": "uuid",
   "monto": 123.45,
-  "estado": "solicitado | completado | rechazado",
+  "estado_pago": "solicitado | completado | rechazado",
   "fechaPago": "2025-09-09T20:00:00Z"
 }
 ```
@@ -201,7 +210,7 @@
 
 ### Suscripciones
 
-- Escucha `VentaReferidaConfirmada` (tópico `eventos-referido-confirmado`).
+- Escucha `PagoCommand` (tópico `comando-pago`).
 
 ***
 
@@ -217,7 +226,7 @@
 
 ### Comando
 
-- **Nombre:** EnviarNotificacionCommand  
+- **Nombre:** NotificacionCommand  
 - **Endpoint:** POST `/notificaciones`  
 - **Request:**
 ```json
@@ -265,13 +274,11 @@
   "canal":"str"
 }
 ```
-- **Tópico Pulsar:** `comandos-notificaciones`
+- **Tópico Pulsar:** `eventos-notificaciones`
 
 ***
 
 ### Suscripciones
 
 - Escucha los siguientes eventos:
-  - `eventos-referidos-rechazado`
-  - `eventos-pagos`
-
+  - `comando-notificaciones`
